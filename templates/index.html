@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grand Theft Auto VI — Штат Леонида и Вайс-Сити</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <!-- Полноэкранный WebGPU шейдер на заднем плане всей страницы -->
+    <canvas id="fullscreen-shader-canvas" class="fullscreen-shader-canvas" aria-hidden="true"></canvas>
+    <div class="bg-vignette" aria-hidden="true"></div>
+
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="#hero" class="logo">
+                <span class="logo-gta">GTA</span>
+                <span class="logo-vi">VI</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#about">Об игре</a>
+                <a href="#characters">Персонажи</a>
+                <a href="#regions">Штат Леонида</a>
+                <a href="#community">Бортжурнал</a>
+            </nav>
+            <div class="nav-controls">
+                <div class="shader-modes" id="shader-modes" title="Режим фонового WebGPU-шейдера">
+                    <button type="button" class="shader-mode-btn active" data-mode="0">Закат</button>
+                    <button type="button" class="shader-mode-btn" data-mode="1">Неон</button>
+                    <button type="button" class="shader-mode-btn" data-mode="2">Волна</button>
+                </div>
+                <span class="release-pill" id="nav-release">19.11.2026</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO SECTION -->
+        <section id="hero" class="hero">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="eyebrow">ROCKSTAR GAMES • STATE OF LEONIDA • FULLSCREEN WEBGPU</div>
+                    <h1 class="hero-title">
+                        ДОБРО ПОЖАЛОВАТЬ В <span class="gradient-text">ВАЙС-СИТИ</span>
+                    </h1>
+                    <p class="hero-subtitle" id="hero-overview">
+                        Загрузка информации из штата Леонида...
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#characters" class="btn btn-primary">Познакомиться с героями</a>
+                        <a href="#regions" class="btn btn-glass">Исследовать карту</a>
+                    </div>
+                    <div class="hero-stats" id="hero-meta">
+                        <div class="stat-item">
+                            <span class="stat-label">Дата выхода</span>
+                            <span class="stat-value" id="meta-date">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Платформы</span>
+                            <span class="stat-value" id="meta-platforms">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">GPU Фон</span>
+                            <span class="stat-value" id="shader-status">Инициализация...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="vice-card glass-panel">
+                        <div class="vice-card-top">
+                            <span class="vice-badge">LEONIDA • USA</span>
+                            <span class="vice-live-dot">LIVE GPU</span>
+                        </div>
+                        <div class="vice-card-center">
+                            <h2>VICE CITY</h2>
+                            <p>ЛЮСИЯ КАМИНОС &amp; ДЖЕЙСОН ДЮВАЛЬ</p>
+                        </div>
+                        <div class="vice-card-footer">
+                            <span>Двигай мышью и скролль страницу — фон реагирует в реальном времени</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT / HIGHLIGHTS -->
+        <section id="about" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">ОСОБЕННОСТИ ИГРЫ</span>
+                    <h2>Новый уровень открытого мира</h2>
+                </div>
+                <div class="highlights-grid" id="highlights-container"></div>
+            </div>
+        </section>
+
+        <!-- CHARACTERS -->
+        <section id="characters" class="section">
+            <div class="container">
+                <div class="section-header row-header">
+                    <div>
+                        <span class="section-tag">ДЕЙСТВУЮЩИЕ ЛИЦА</span>
+                        <h2>Персонажи Леониды</h2>
+                    </div>
+                    <div class="filter-group" id="character-filters">
+                        <button class="filter-btn active" data-filter="all">Все</button>
+                        <button class="filter-btn" data-filter="Протагонист">Протагонисты</button>
+                        <button class="filter-btn" data-filter="other">Криминальный мир</button>
+                    </div>
+                </div>
+                <div class="cards-grid" id="characters-container"></div>
+            </div>
+        </section>
+
+        <!-- REGIONS -->
+        <section id="regions" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">ГЕОГРАФИЯ ИГРЫ</span>
+                    <h2>Шесть регионов штата Леонида</h2>
+                    <p class="section-desc">
+                        От неоновых бульваров Вайс-Сити до диких болот и северных горных парков.
+                    </p>
+                </div>
+                <div class="regions-grid" id="regions-container"></div>
+            </div>
+        </section>
+
+        <!-- COMMUNITY BOARD (FLASK POST/GET DEMO) -->
+        <section id="community" class="section">
+            <div class="container community-layout">
+                <div class="community-form-box glass-panel">
+                    <span class="section-tag">FLASK REST API</span>
+                    <h2>Бортжурнал Вайс-Сити</h2>
+                    <p>Оставьте заметку о любимом районе или моменте из игры — данные сохраняются через бэкенд на Flask.</p>
+
+                    <form id="note-form" class="note-form">
+                        <div class="form-row">
+                            <input type="text" id="note-author" placeholder="Ваш никнейм (например, TommyV)" maxlength="32" required />
+                            <select id="note-tag">
+                                <option value="Вайс-Сити">Вайс-Сити</option>
+                                <option value="Леонида-Кис">Леонида-Кис</option>
+                                <option value="Грассриверс">Грассриверс</option>
+                                <option value="Порт-Геллхорн">Порт-Геллхорн</option>
+                                <option value="Амброзия">Амброзия</option>
+                                <option value="Маунт-Калага">Маунт-Калага</option>
+                            </select>
+                        </div>
+                        <textarea id="note-text" rows="3" placeholder="Поделитесь впечатлениями о GTA VI..." maxlength="280" required></textarea>
+                        <button type="submit" class="btn btn-primary full-width">Опубликовать запись</button>
+                        <div id="form-status" class="form-status"></div>
+                    </form>
+                </div>
+
+                <div class="community-feed">
+                    <h3>Последние записи игроков</h3>
+                    <div id="notes-container" class="notes-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>GTA VI Fan Portal</strong> — учебный full-stack проект на Python (Flask) + JS + Fullscreen WebGPU.
+            </div>
+            <div class="footer-note">
+                Grand Theft Auto VI является торговой маркой Rockstar Games / Take-Two Interactive.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL FOR DETAILS -->
+    <div id="detail-modal" class="modal hidden" aria-hidden="true">
+        <div class="modal-backdrop" id="modal-close-bg"></div>
+        <div class="modal-card glass-panel">
+            <button class="modal-close" id="modal-close-btn" aria-label="Закрыть">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
